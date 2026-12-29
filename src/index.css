@@ -1,0 +1,186 @@
+@import "tailwindcss";
+
+@theme {
+  --color-blush: #F0C4CB;
+  --color-antique-rose: #C87D87;
+  --color-champagne: #FBEAD6;
+  --color-dried-thyme: #6B7556;
+  --color-bisque: #E5BCA9;
+  --color-primary: #F0C4CB;
+  --color-on-primary: #2D141A;
+  --color-secondary: #C87D87;
+  --color-on-secondary: #2D141A;
+  --color-tertiary: #6B7556;
+  --color-on-tertiary: #FFFFFF;
+  --color-accent: #414A2E;
+  --color-on-accent: #FBEAD6;
+  --color-surface: #FBEAD6;
+  --color-on-surface: #2D141A;
+  --color-surface-container-low: #FFF5EA;
+  --color-surface-container: #E5BCA9;
+  --color-surface-container-high: #F0C4CB;
+  --color-on-surface-variant: #4F4445;
+  --color-outline: #817475;
+  --color-outline-variant: #D3C3C4;
+  --color-success: #6B7556;
+  --color-error: #BA1A1A;
+
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-headline: "Cormorant Garamond", Georgia, serif;
+  --font-body: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-label: "Poppins", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #FBEAD6;
+    color: #2D141A;
+    overflow-x: clip;
+  }
+
+  body {
+    font-family: var(--font-body);
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background-color: #F0C4CB;
+    color: #2D141A;
+  }
+}
+
+/* Soft seamless fade mask for Antonella's cutout hero portrait */
+.hero-portrait-mask {
+  -webkit-mask-image: linear-gradient(to bottom, #000000 72%, rgba(0, 0, 0, 0.72) 86%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000000 72%, rgba(0, 0, 0, 0.72) 86%, transparent 100%);
+}
+
+/* Fluid silk ambient gradient drift */
+@keyframes silkDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.78;
+  }
+  50% {
+    transform: translate3d(2.5%, -3%, 0) scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes silkDriftReverse {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1.04);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translate3d(-3%, 2.5%, 0) scale(0.98);
+    opacity: 0.95;
+  }
+}
+
+.ambient-silk-a {
+  animation: silkDrift 14s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.ambient-silk-b {
+  animation: silkDriftReverse 18s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+/* Smooth editorial marquee ribbon */
+@keyframes editorialMarquee {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: editorialMarquee 32s linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrapper:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* Subtle Ken Burns motion when previewing the vertical video */
+@keyframes reelKenBurns {
+  0% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.07) translate3d(-1.5%, -1%, 0);
+  }
+  100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+.reel-playing {
+  animation: reelKenBurns 12s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes reelProgress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.reel-progress-bar {
+  transform-origin: left center;
+  animation: reelProgress 12s linear infinite;
+}
+
+/* Subtle button sheen sweep on hover */
+.btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.24) 50%,
+    transparent 80%
+  );
+  transform: translateX(-115%);
+  transition: transform 650ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.btn-sheen:hover::after {
+  transform: translateX(115%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .ambient-silk-a,
+  .ambient-silk-b,
+  .marquee-track,
+  .reel-playing,
+  .reel-progress-bar {
+    animation: none !important;
+  }
+
+  .btn-sheen::after {
+    display: none;
+  }
+}
