@@ -197,13 +197,6 @@ export interface GalleryLook {
   whatsappMessage: string;
 }
 
-export const GALLERY_FILTERS = [
-  { id: 'todos', label: 'Todos los looks' },
-  { id: 'eventos', label: 'Novias & 15' },
-  { id: 'editorial', label: 'Editorial' },
-  { id: 'glow', label: 'Soft Glow' },
-] as const;
-
 export const GALLERY_LOOKS: GalleryLook[] = [
   {
     id: 'glam-novia',

@@ -20,7 +20,6 @@ import {
   X,
 } from 'lucide-react';
 import {
-  GALLERY_FILTERS,
   GALLERY_LOOKS,
   IMAGES,
   INSTAGRAM_URL,
@@ -254,17 +253,13 @@ export function ContentSection() {
 }
 
 export function GallerySection() {
-  const [activeFilter, setActiveFilter] = useState<'todos' | 'eventos' | 'editorial' | 'glow'>('todos');
   const [selectedLook, setSelectedLook] = useState<GalleryLook | null>(null);
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
-  const filteredLooks =
-    activeFilter === 'todos'
-      ? GALLERY_LOOKS
-      : GALLERY_LOOKS.filter((look) => look.category === activeFilter);
-
   useEffect(() => {
     if (!selectedLook) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setSelectedLook(null);
@@ -280,7 +275,10 @@ export function GallerySection() {
       }
     };
     window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', handleKey);
+    };
   }, [selectedLook]);
 
   const navigateLightbox = (dir: -1 | 1) => {
@@ -341,58 +339,19 @@ export function GallerySection() {
           </FadeRise>
         </div>
 
-        {/* Interactive filter bar (functional segmented tabs) */}
-        <div
-          className="flex flex-wrap items-center gap-2 border-b border-[#D3C3C4]/80 pb-4"
-          role="tablist"
-          aria-label="Filtrar looks por categoría"
-        >
-          {GALLERY_FILTERS.map((filter) => {
-            const isActive = activeFilter === filter.id;
-            return (
-              <button
-                key={filter.id}
-                role="tab"
-                type="button"
-                aria-selected={isActive}
-                onClick={() => setActiveFilter(filter.id)}
-                className={`relative rounded-full px-4 py-2 text-xs font-medium whitespace-nowrap transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#414A2E] ${
-                  isActive
-                    ? 'text-[#FBEAD6]'
-                    : 'text-[#4F4445] hover:bg-[#F0C4CB]/55 hover:text-[#2D141A]'
-                }`}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="activeGalleryFilter"
-                    transition={{ type: 'spring', stiffness: 360, damping: 32 }}
-                    className="absolute inset-0 rounded-full bg-gradient-to-r from-[#414A2E] to-[#6B7556]"
-                  />
-                )}
-                <span className="relative z-10">{filter.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Gallery Grid with smooth layout transitions & subtle stagger */}
-        <motion.div
-          layout
-          className="grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-4"
-        >
-          <AnimatePresence mode="popLayout">
-            {filteredLooks.map((look, index) => (
-              <motion.article
-                key={look.id}
-                layout
-                initial={{ opacity: 0, y: 28, scale: 0.96 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.94 }}
-                transition={{
-                  duration: 0.55,
-                  delay: index * 0.06,
-                  ease: SILK_EASE,
-                }}
+        {/* Gallery Grid with smooth entrance animations */}
+        <div className="grid grid-cols-1 items-stretch gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {GALLERY_LOOKS.map((look, index) => (
+            <motion.article
+              key={look.id}
+              initial={{ opacity: 0, y: 28, scale: 0.96 }}
+              whileInView={{ opacity: 1, y: 0, scale: 1 }}
+              viewport={{ once: true, amount: 0.18 }}
+              transition={{
+                duration: 0.55,
+                delay: index * 0.06,
+                ease: SILK_EASE,
+              }}
                 whileHover={{ y: -8 }}
                 className="group flex h-full flex-col gap-3 rounded-2xl border border-[#D3C3C4]/80 bg-[#FFF5EA] p-2.5 transition-shadow duration-300 hover:shadow-[0_24px_48px_-26px_rgba(45,20,26,0.28)]"
               >
@@ -459,8 +418,7 @@ export function GallerySection() {
                 </div>
               </motion.article>
             ))}
-          </AnimatePresence>
-        </motion.div>
+        </div>
       </div>
 
       {/* Fullscreen editorial lightbox modal */}
@@ -475,27 +433,40 @@ export function GallerySection() {
             role="dialog"
             aria-modal="true"
             aria-label={selectedLook.title}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-[#2D141A]/82 p-4 backdrop-blur-md md:p-8"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-[#2D141A]/85 p-3 backdrop-blur-md sm:p-6 md:p-8"
           >
+            {/* Always-visible mobile close button pinned to viewport corner */}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedLook(null);
+              }}
+              aria-label="Cerrar vista ampliada"
+              className="fixed right-4 top-4 z-[60] inline-flex h-11 w-11 items-center justify-center rounded-full border border-[#D3C3C4] bg-[#FBEAD6] text-[#2D141A] shadow-lg transition-colors hover:bg-[#F0C4CB] focus-visible:outline-2 focus-visible:outline-[#414A2E] md:hidden"
+            >
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+
             <motion.div
               initial={{ opacity: 0, scale: 0.94, y: 18 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 12 }}
               transition={{ duration: 0.36, ease: SILK_EASE }}
               onClick={(e) => e.stopPropagation()}
-              className="relative grid w-full max-w-4xl grid-cols-1 overflow-hidden rounded-3xl border border-[#D3C3C4]/50 bg-gradient-to-br from-[#FBEAD6] to-[#FFF5EA] shadow-2xl md:grid-cols-12"
+              className="relative grid max-h-[90dvh] w-full max-w-4xl grid-cols-1 overflow-y-auto rounded-3xl border border-[#D3C3C4]/50 bg-gradient-to-br from-[#FBEAD6] to-[#FFF5EA] shadow-2xl md:max-h-[85vh] md:grid-cols-12 md:overflow-hidden"
             >
               <button
                 type="button"
                 onClick={() => setSelectedLook(null)}
                 aria-label="Cerrar vista ampliada"
-                className="absolute right-4 top-4 z-20 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#D3C3C4] bg-[#FBEAD6]/92 text-[#2D141A] transition-colors hover:bg-[#F0C4CB] focus-visible:outline-2 focus-visible:outline-[#414A2E]"
+                className="absolute right-4 top-4 z-20 hidden h-10 w-10 items-center justify-center rounded-full border border-[#D3C3C4] bg-[#FBEAD6]/92 text-[#2D141A] transition-colors hover:bg-[#F0C4CB] focus-visible:outline-2 focus-visible:outline-[#414A2E] md:inline-flex"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
 
               <div className="relative bg-[#E5BCA9] md:col-span-7">
-                <div className="aspect-[3/4] max-h-[75vh] w-full overflow-hidden">
+                <div className="aspect-[3/4] max-h-[48dvh] w-full overflow-hidden md:max-h-[75vh]">
                   {selectedLook.video ? (
                     <video
                       src={selectedLook.video}
@@ -538,17 +509,17 @@ export function GallerySection() {
                 </div>
               </div>
 
-              <div className="flex flex-col justify-between gap-6 p-7 md:col-span-5 md:p-8">
-                <div className="flex flex-col gap-3 pt-4 md:pt-8">
+              <div className="flex flex-col justify-between gap-5 p-5 md:col-span-5 md:gap-6 md:p-8">
+                <div className="flex flex-col gap-2.5 md:gap-3 md:pt-8">
                   <span className="text-xs font-medium text-[#6B7556]">
                     {selectedLook.categoryLabel}
                     <span className="mx-1.5 text-[#817475]" aria-hidden="true">·</span>
                     {selectedLook.finish}
                   </span>
-                  <h3 className="font-display text-4xl font-medium text-[#2D141A]">
+                  <h3 className="font-display text-3xl font-medium text-[#2D141A] md:text-4xl">
                     {selectedLook.title}
                   </h3>
-                  <p className="text-sm font-light leading-7 text-[#4F4445] text-pretty">
+                  <p className="text-sm font-light leading-6 text-[#4F4445] md:leading-7 text-pretty">
                     {selectedLook.caption}
                   </p>
                 </div>
